@@ -1,0 +1,87 @@
+.page-container {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 48px 24px;
+}
+
+.section {
+  margin-bottom: 48px;
+}
+
+.section:last-child {
+  margin-bottom: 0;
+}
+
+.hero-section {
+  text-align: center;
+}
+
+.company-name {
+  font-size: 28px;
+  font-weight: 600;
+  margin: 0 0 12px;
+  color: var(--text);
+}
+
+.company-tagline {
+  font-size: 16px;
+  color: var(--text-light);
+  margin: 0 0 24px;
+}
+
+.enter-button {
+  font-size: 16px;
+  padding: 10px 32px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--bg);
+  color: var(--text);
+  cursor: pointer;
+}
+
+.section-title {
+  font-size: 20px;
+  font-weight: 600;
+  margin: 0 0 16px;
+  color: var(--text);
+}
+
+.info-list {
+  margin: 0;
+  padding: 0;
+}
+
+.info-item {
+  display: flex;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.info-item:last-child {
+  border-bottom: none;
+}
+
+.info-item dt {
+  width: 100px;
+  flex-shrink: 0;
+  font-weight: 500;
+  color: var(--text-light);
+}
+
+.info-item dd {
+  margin: 0;
+}
+
+.org-placeholder {
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  min-height: 200px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.placeholder-text {
+  color: #999;
+  font-size: 16px;
+}
