@@ -85,3 +85,88 @@
   color: #999;
   font-size: 16px;
 }
+
+.blueprint-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.dept-card {
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 16px;
+}
+
+.dept-name {
+  font-size: 16px;
+  font-weight: 600;
+  margin: 0 0 6px;
+  color: var(--text);
+}
+
+.dept-duty {
+  font-size: 14px;
+  margin: 0 0 16px;
+  color: var(--text-light);
+}
+
+.dept-label {
+  font-size: 13px;
+  font-weight: 500;
+  margin: 0 0 6px;
+  color: var(--text-light);
+}
+
+.dept-flow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  margin-bottom: 16px;
+}
+
+.flow-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.flow-step {
+  font-size: 13px;
+  padding: 2px 8px;
+  border: 1px solid var(--border);
+  border-radius: 3px;
+}
+
+.flow-arrow {
+  font-size: 12px;
+  color: var(--text-light);
+}
+
+.dept-split {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.split-group {
+  flex: 1 1 130px;
+  min-width: 0;
+}
+
+.split-list {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 13px;
+}
+
+.split-list li {
+  margin-bottom: 2px;
+}
+
+@media (max-width: 640px) {
+  .blueprint-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
