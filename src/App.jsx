@@ -609,6 +609,26 @@ function renderPageContent(key, helpers = {}) {
                     >
                       {dept.name}
                     </button>
+                    {dept.name === AGENT_TEAM_DEPT && (
+                      <>
+                        <div className="org-link" />
+                        <div className="org-children">
+                          {agents.map((agent) => (
+                            <div className="org-child" key={agent.no}>
+                              <button
+                                type="button"
+                                className="org-node org-node-agent"
+                                onClick={() =>
+                                  onGoToWorkflow?.(AGENT_TEAM_DEPT, `Agent：${agent.name}`)
+                                }
+                              >
+                                {agent.name}
+                              </button>
+                            </div>
+                          ))}
+                        </div>
+                      </>
+                    )}
                   </div>
                 ))}
               </div>

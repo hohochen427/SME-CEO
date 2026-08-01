@@ -226,6 +226,12 @@ button.org-node:focus-visible {
   border-radius: 4px;
 }
 
+.org-node-agent {
+  font-size: 13px;
+  padding: 5px 12px;
+  color: var(--text-light);
+}
+
 .org-link {
   width: 1px;
   height: 20px;
