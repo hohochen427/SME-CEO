@@ -40,6 +40,79 @@ const departments = [
 
 const [leadDepartment, ...subDepartments] = departments
 
+const AGENT_TEAM_DEPT = '訂單與顧客服務部'
+
+const agentFlow = [
+  { step: '顧客來訊', type: 'Worker 執行員' },
+  { step: '判斷問題類型', type: 'Router 分派員' },
+  { step: '查詢相關資料', type: 'Knowledge 知識員' },
+  { step: '草擬回覆', type: 'Worker 執行員' },
+  { step: '主管審核', type: null },
+  { step: '送出回覆', type: null },
+]
+
+const agents = [
+  {
+    no: '01',
+    name: '訊息整理員',
+    type: 'Worker 執行員',
+    duty: '將顧客來訊整理成清楚、可處理的問題摘要。',
+  },
+  {
+    no: '02',
+    name: '問題分派員',
+    type: 'Router 分派員',
+    duty: '判斷顧客問題類型，並將案件分派到正確的處理流程。',
+  },
+  {
+    no: '03',
+    name: '訂單資料查詢員',
+    type: 'Knowledge 知識員',
+    duty: '依照案件內容查詢訂單、商品、交期與既有服務規則等相關資料。',
+  },
+  {
+    no: '04',
+    name: '客服回覆撰寫員',
+    type: 'Worker 執行員',
+    duty: '根據問題摘要與查詢結果，草擬一份供主管審核的顧客回覆。',
+  },
+]
+
+const humanSteps = [
+  {
+    step: '主管審核',
+    reason: '主管需要判斷回覆是否符合實際營運狀況、品牌語氣與公司可承擔的範圍。',
+    points: [
+      '是否承諾了未確認的交期',
+      '是否涉及退款、賠償或折扣',
+      '是否涉及客訴或食品品質問題',
+      '是否可能影響顧客關係',
+      '是否需要修改回覆語氣',
+    ],
+  },
+  {
+    step: '送出回覆',
+    reason:
+      '送出訊息代表公司正式對顧客表態，可能形成交期、價格、退款或其他承諾，因此不能由 agent 自動送出。',
+    points: ['最終確認內容', '決定是否送出', '承擔對外承諾', '必要時直接與顧客溝通'],
+  },
+]
+
+const unusedAgentTypes = [
+  {
+    type: 'Reviewer 審查員',
+    note: '流程已規定由主管親自審核，再加一道 AI 審查現階段必要性不高。',
+  },
+  {
+    type: 'Manager 管理員',
+    note: '四個單一職責 agent 流程固定且簡單，不需要 agent 管理 agent。',
+  },
+  {
+    type: 'Executive 決策員',
+    note: '退款、補償、例外處理與重大客訴的決策，都應由主管或負責人處理。',
+  },
+]
+
 function App() {
   return (
     <div className="page-container">
@@ -70,7 +143,7 @@ function App() {
           </div>
           <div className="info-item">
             <dt>負責人</dt>
-            <dd>林初夏</dd>
+            <dd>林初禾</dd>
           </div>
         </dl>
       </section>
@@ -95,7 +168,7 @@ function App() {
       </section>
 
       <section className="section blueprint-section">
-        <h2 className="section-title">部門藍圖</h2>
+        <h2 className="section-title">Department Blueprint</h2>
         <div className="blueprint-grid">
           {departments.map((dept) => (
             <article className="dept-card" key={dept.name}>
@@ -133,6 +206,72 @@ function App() {
             </article>
           ))}
         </div>
+      </section>
+
+      <section className="section agent-section">
+        <h2 className="section-title">Agent Team</h2>
+        <p className="agent-dept">{AGENT_TEAM_DEPT}</p>
+
+        <h3 className="subsection-title">流程分工總覽</h3>
+        <ol className="agent-flow">
+          {agentFlow.map((item) => (
+            <li className="agent-flow-row" key={item.step}>
+              <span className="flow-step">{item.step}</span>
+              {item.type ? (
+                <span className="tag">{item.type}</span>
+              ) : (
+                <span className="tag tag-human">留人</span>
+              )}
+            </li>
+          ))}
+        </ol>
+
+        <h3 className="subsection-title">Agent 清單</h3>
+        <div className="agent-grid">
+          {agents.map((agent) => (
+            <article className="agent-card" key={agent.no}>
+              <div className="agent-head">
+                <span className="agent-no">{agent.no}</span>
+                <h4 className="agent-name">{agent.name}</h4>
+              </div>
+              <span className="tag">{agent.type}</span>
+              <p className="agent-meta">{AGENT_TEAM_DEPT}</p>
+              <p className="agent-duty">{agent.duty}</p>
+              <div className="agent-owner">
+                <span className="agent-owner-label">建議的負責人</span>
+                <span className="agent-owner-blank" />
+              </div>
+            </article>
+          ))}
+        </div>
+
+        <h3 className="subsection-title">留給人的步驟</h3>
+        <div className="agent-grid">
+          {humanSteps.map((item) => (
+            <article className="agent-card" key={item.step}>
+              <div className="agent-head">
+                <h4 className="agent-name">{item.step}</h4>
+                <span className="tag tag-human">留人</span>
+              </div>
+              <p className="agent-duty">{item.reason}</p>
+              <ul className="split-list">
+                {item.points.map((point) => (
+                  <li key={point}>{point}</li>
+                ))}
+              </ul>
+            </article>
+          ))}
+        </div>
+
+        <h3 className="subsection-title">暫時不需要的 Agent 類型</h3>
+        <ul className="unused-list">
+          {unusedAgentTypes.map((item) => (
+            <li className="unused-item" key={item.type}>
+              <span className="unused-type">{item.type}</span>
+              <span className="unused-note">{item.note}</span>
+            </li>
+          ))}
+        </ul>
       </section>
     </div>
   )

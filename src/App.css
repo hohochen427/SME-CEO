@@ -146,7 +146,8 @@
   background: var(--border);
 }
 
-.blueprint-grid {
+.blueprint-grid,
+.agent-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 16px;
@@ -225,8 +226,148 @@
   margin-bottom: 2px;
 }
 
+.agent-dept {
+  font-size: 14px;
+  color: var(--text-light);
+  margin: 0 0 24px;
+}
+
+.subsection-title {
+  font-size: 15px;
+  font-weight: 600;
+  margin: 0 0 12px;
+  color: var(--text);
+}
+
+.agent-grid + .subsection-title,
+.agent-flow + .subsection-title {
+  margin-top: 28px;
+}
+
+.agent-flow {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.agent-flow-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.tag {
+  font-size: 12px;
+  padding: 2px 8px;
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  color: var(--text-light);
+  white-space: nowrap;
+}
+
+.tag-human {
+  border-color: var(--text);
+  color: var(--text);
+  font-weight: 500;
+}
+
+.agent-card {
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 16px;
+}
+
+.agent-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.agent-no {
+  font-size: 12px;
+  color: var(--text-light);
+}
+
+.agent-name {
+  font-size: 16px;
+  font-weight: 600;
+  margin: 0;
+  color: var(--text);
+}
+
+.agent-meta {
+  font-size: 13px;
+  color: var(--text-light);
+  margin: 8px 0 0;
+}
+
+.agent-duty {
+  font-size: 14px;
+  margin: 8px 0 0;
+}
+
+.agent-owner {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.agent-owner-label {
+  font-size: 13px;
+  color: var(--text-light);
+  white-space: nowrap;
+}
+
+.agent-owner-blank {
+  flex: 1;
+  min-width: 60px;
+  border-bottom: 1px solid var(--border);
+}
+
+.unused-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.unused-item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border);
+}
+
+.unused-item:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.unused-type {
+  font-size: 14px;
+  font-weight: 500;
+  flex-shrink: 0;
+}
+
+.unused-note {
+  font-size: 13px;
+  color: var(--text-light);
+}
+
 @media (max-width: 640px) {
-  .blueprint-grid {
+  .blueprint-grid,
+  .agent-grid {
     grid-template-columns: minmax(0, 1fr);
   }
 
