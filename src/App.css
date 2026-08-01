@@ -186,15 +186,14 @@
 .org-chart {
   border: 1px solid var(--border);
   border-radius: 4px;
-  padding: 24px 20px;
-  overflow-x: auto;
+  padding: 20px;
 }
 
 .org-tree {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  min-width: min-content;
+  align-items: flex-start;
+  width: 100%;
 }
 
 .org-node {
@@ -203,7 +202,7 @@
   padding: 6px 14px;
   border: 1px solid var(--border);
   border-radius: 3px;
-  white-space: nowrap;
+  white-space: normal;
   background: var(--bg);
   color: var(--text);
   margin: 0;
@@ -236,45 +235,36 @@ button.org-node:focus-visible {
   width: 1px;
   height: 20px;
   background: var(--border);
+  margin-left: 20px;
 }
 
 .org-children {
   display: flex;
-  justify-content: center;
-  gap: 12px;
+  flex-direction: column;
+  gap: 8px;
+  align-self: stretch;
+  margin-left: 20px;
+  padding-left: 20px;
+  border-left: 1px solid var(--border);
 }
 
 .org-child {
   position: relative;
-  padding-top: 20px;
+  padding-top: 0;
 }
 
 .org-child::before {
   content: '';
   position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
+  top: 50%;
+  left: -20px;
+  width: 20px;
   height: 1px;
   background: var(--border);
 }
 
-.org-child:first-child::before {
-  left: 50%;
-}
-
-.org-child:last-child::before {
-  right: 50%;
-}
-
 .org-child::after {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 50%;
-  width: 1px;
-  height: 20px;
-  background: var(--border);
+  display: none;
 }
 
 .blueprint-grid,
@@ -765,47 +755,6 @@ button.org-node:focus-visible {
   }
 
   .org-chart {
-    overflow-x: visible;
     padding: 20px 16px;
-  }
-
-  .org-tree {
-    align-items: flex-start;
-    min-width: 0;
-    width: 100%;
-  }
-
-  .org-node {
-    white-space: normal;
-  }
-
-  .org-link {
-    margin-left: 20px;
-  }
-
-  .org-children {
-    flex-direction: column;
-    gap: 8px;
-    align-self: stretch;
-    margin-left: 20px;
-    padding-left: 20px;
-    border-left: 1px solid var(--border);
-  }
-
-  .org-child {
-    padding-top: 0;
-  }
-
-  .org-child::before,
-  .org-child:first-child::before,
-  .org-child:last-child::before {
-    top: 50%;
-    left: -20px;
-    right: auto;
-    width: 20px;
-  }
-
-  .org-child::after {
-    display: none;
   }
 }
