@@ -120,12 +120,305 @@ const navItems = [
   { key: 'organization', label: '組織圖', placeholder: false },
   { key: 'departments', label: '部門', placeholder: false },
   { key: 'agents', label: 'AI 員工', placeholder: false },
-  { key: 'workflow', label: '工作流程', placeholder: true },
+  { key: 'workflow', label: '工作流程', placeholder: false },
   { key: 'knowledge', label: '知識庫', placeholder: true },
   { key: 'review', label: '審核中心', placeholder: true },
   { key: 'permissions', label: '權限', placeholder: true },
   { key: 'automation', label: '自動化', placeholder: true },
 ]
+
+const workflows = [
+  {
+    dept: '營運管理部',
+    name: '每日營運檢視流程',
+    purpose:
+      '每日彙整公司營運資訊，整理待辦事項，檢查是否有異常狀況，產出營運摘要供負責人決策，並完成當日工作安排。',
+    shapeNotes: [
+      { shape: 'Chain（一條龍）', use: true, note: '主要工作依序進行，各節點都有明確前後關係。' },
+      {
+        shape: 'Branch（分岔）',
+        use: true,
+        note: '分岔只出現在「負責人檢視營運摘要」：營運正常則結束，發現異常則進入工作安排與通知。',
+      },
+      {
+        shape: 'Parallel（並行）',
+        use: false,
+        note: '多來源資料先彙整成一份營運資訊，再依序處理，不需要並行節點。',
+      },
+    ],
+    flow: [
+      { node: 'A', label: '收集營運資料', executor: '系統或人提供資料' },
+      { node: 'B', label: '彙整營運資訊', executor: 'Agent：營運資訊整理員' },
+      { node: 'C', label: '整理待辦事項', executor: 'Agent：待辦整理員' },
+      { node: 'D', label: '檢查異常狀況', executor: 'Agent：營運監測員' },
+      { node: 'E', label: '產出每日營運摘要', executor: 'Agent：營運摘要員' },
+      { node: 'F', label: '負責人檢視營運摘要', executor: '人', human: true },
+      { node: 'G', label: '決定今日工作安排', executor: '人', human: true },
+      { node: 'H', label: '通知相關部門', executor: '人', human: true },
+      { node: 'I', label: '流程完成', executor: '系統終點' },
+    ],
+    branchNote: {
+      title: '負責人檢視營運摘要 → 營運正常',
+      desc: '若營運正常，直接進入流程完成，不執行「決定今日工作安排」與「通知相關部門」。',
+    },
+    conclusion: {
+      agentCount: 4,
+      humanCount: 3,
+      points: ['營運決策：留人', '工作安排：留人', '正式通知：留人'],
+    },
+  },
+  {
+    dept: '生產製作部',
+    name: '每日產品生產與入庫流程',
+    purpose:
+      '根據當日訂單與生產需求安排製作順序，提供正確的配方與製作資料，由現場人員完成備料、製作、品質檢查與入庫，最後留下生產紀錄。',
+    shapeNotes: [
+      { shape: 'Chain（一條龍）', use: true, note: '主要工作依序進行，各節點有明確的前後關係。' },
+      {
+        shape: 'Branch（分岔）',
+        use: true,
+        note: '分岔只出現在「品質檢查」：合格進入包裝入庫，不合格由人決定重做、報廢或暫停，是食品生產必要的品質控制。',
+      },
+      {
+        shape: 'Parallel（並行）',
+        use: false,
+        note: '此流程圖定義單筆生產任務如何流動，不安排多條現場產線並行。',
+      },
+    ],
+    flow: [
+      { node: 'A', label: '彙整當日生產需求', executor: '系統或人提供資料' },
+      { node: 'B', label: '安排製作順序', executor: 'Agent：製作排程員' },
+      { node: 'C', label: '負責人確認製作排程', executor: '人', human: true },
+      { node: 'D', label: '準備製作資料', executor: 'Agent：製作資料員' },
+      { node: 'E', label: '準備原料', executor: '人', human: true },
+      { node: 'F', label: '製作產品', executor: '人', human: true },
+      { node: 'G', label: '品質檢查', executor: '人', human: true },
+      { node: 'H', label: '包裝與入庫／待出貨', executor: '人', human: true },
+      { node: 'I', label: '更新生產紀錄', executor: 'Agent：生產紀錄員' },
+      { node: 'J', label: '負責人確認生產紀錄', executor: '人', human: true },
+      { node: 'K', label: '流程完成', executor: '系統終點' },
+    ],
+    branchNote: {
+      title: '品質檢查 → 不合格',
+      desc: '決定異常處理方式（人）→ 重新製作：回到準備原料、製作產品，再重新品質檢查；或報廢／停止處理：直接進入更新生產紀錄。',
+    },
+    conclusion: {
+      agentCount: 3,
+      humanCount: 6,
+      points: ['食品品質檢查：一定留人', '不合格產品處理決策：留人', '包裝與入庫／待出貨：留人'],
+    },
+  },
+  {
+    dept: '訂單與顧客服務部',
+    name: '顧客來訊處理流程',
+    purpose: '將顧客來訊整理、分類、查找資料並草擬回覆，最後由主管完成審核與送出。',
+    shapeNotes: [
+      { shape: 'Chain（一條龍）', use: true, note: '所有案件依序經過相同的處理節點。' },
+      {
+        shape: 'Branch（分岔）',
+        use: false,
+        note: '問題分派員判斷類型後，不同類型仍進入同一條後續流程，不需要拆成多條分支。',
+      },
+      {
+        shape: 'Parallel（並行）',
+        use: false,
+        note: '查詢資料與草擬回覆有前後依賴，客服回覆撰寫員必須先取得查詢結果，不能同時進行。',
+      },
+    ],
+    flow: [
+      { node: 'A', label: '接收顧客來訊', executor: '系統起點' },
+      { node: 'B', label: '整理來訊', executor: 'Agent：訊息整理員' },
+      { node: 'C', label: '判斷問題類型', executor: 'Agent：問題分派員' },
+      { node: 'D', label: '查詢相關資料', executor: 'Agent：訂單資料查詢員' },
+      { node: 'E', label: '草擬客服回覆', executor: 'Agent：客服回覆撰寫員' },
+      { node: 'F', label: '主管審核', executor: '人', human: true },
+      { node: 'G', label: '送出回覆', executor: '人', human: true },
+      { node: 'H', label: '流程完成', executor: '系統終點' },
+    ],
+    branchNote: null,
+    conclusion: {
+      agentCount: 4,
+      humanCount: 2,
+      points: ['審核：一定留人', '送出：一定留人'],
+    },
+  },
+  {
+    dept: '商品與庫存管理部',
+    name: '商品與庫存管理流程',
+    purpose: '持續監測商品與原料庫存，適時提出補貨建議，由負責人決定是否採購，完成後更新庫存資料。',
+    shapeNotes: [
+      { shape: 'Chain（一條龍）', use: true, note: '所有商品皆依相同流程處理。' },
+      {
+        shape: 'Branch（分岔）',
+        use: false,
+        note: '不同商品雖有不同安全存量，但目前都遵循相同補貨流程，不需要拆成多條分支。',
+      },
+      {
+        shape: 'Parallel（並行）',
+        use: false,
+        note: '補貨分析必須建立在最新庫存資訊上，採購建議也依分析結果產生，各節點具有前後依賴關係。',
+      },
+    ],
+    flow: [
+      { node: 'A', label: '盤點庫存', executor: '人', human: true },
+      { node: 'B', label: '檢查安全存量', executor: 'Agent：庫存監測員' },
+      { node: 'C', label: '分析補貨需求', executor: 'Agent：補貨分析員' },
+      { node: 'D', label: '產生採購建議', executor: 'Agent：採購建議員' },
+      { node: 'E', label: '負責人確認', executor: '人', human: true },
+      { node: 'F', label: '執行採購', executor: '人', human: true },
+      { node: 'G', label: '更新庫存紀錄', executor: 'Agent：庫存紀錄員' },
+      { node: 'H', label: '流程完成', executor: '系統終點' },
+    ],
+    branchNote: null,
+    conclusion: {
+      agentCount: 4,
+      humanCount: 3,
+      points: ['涉及採購決策：留人', '正式執行採購：留人'],
+    },
+  },
+  {
+    dept: '行銷與品牌經營部',
+    name: '品牌內容企劃與發布流程',
+    purpose:
+      '從行銷主題規劃開始，依序整理品牌資料、撰寫內容、準備發布素材，經負責人審核後由人正式發布，最後整理成效資料。',
+    shapeNotes: [
+      { shape: 'Chain（一條龍）', use: true, note: '前一個節點的成果會成為下一個節點的輸入，主要工作依序進行。' },
+      {
+        shape: 'Branch（分岔）',
+        use: true,
+        note: '分岔只出現在「負責人審核」：核准進入人工發布，退回修改則回到內容撰寫員修改草稿。',
+      },
+      {
+        shape: 'Parallel（並行）',
+        use: false,
+        note: '品牌資料整理、內容撰寫、素材整理與成效分析具有前後依賴，不需要並行節點。',
+      },
+    ],
+    flow: [
+      { node: 'A', label: '提出行銷需求', executor: '人', human: true },
+      { node: 'B', label: '規劃行銷主題', executor: 'Agent：主題企劃員' },
+      { node: 'C', label: '整理品牌相關資料', executor: 'Agent：品牌資料員' },
+      { node: 'D', label: '撰寫內容初稿', executor: 'Agent：內容撰寫員' },
+      { node: 'E', label: '整理發布素材', executor: 'Agent：素材整理員' },
+      { node: 'F', label: '負責人審核', executor: '人', human: true },
+      { node: 'G', label: '發布內容', executor: '人', human: true },
+      { node: 'H', label: '收集發布成效', executor: '系統或人提供資料' },
+      { node: 'I', label: '整理成效分析', executor: 'Agent：成效分析員' },
+      { node: 'J', label: '負責人檢視成效', executor: '人', human: true },
+      { node: 'K', label: '流程完成', executor: '系統終點' },
+    ],
+    branchNote: {
+      title: '負責人審核 → 退回修改',
+      desc: '退回修改並附上意見 → 撰寫內容初稿（Agent：內容撰寫員）→ 整理發布素材（Agent：素材整理員）→ 負責人重新審核。',
+    },
+    conclusion: {
+      agentCount: 5,
+      humanCount: 4,
+      points: ['審核：一定留人', '發布：一定留人', '活動、優惠與品牌方向決策：留人'],
+    },
+  },
+]
+
+function executorTagClass(executor, human) {
+  if (human) return 'tag tag-human'
+  if (executor.startsWith('Agent')) return 'tag'
+  return 'tag tag-system'
+}
+
+function WorkflowView() {
+  const [selected, setSelected] = useState(workflows[0].dept)
+  const workflow = workflows.find((w) => w.dept === selected) ?? workflows[0]
+
+  return (
+    <div className="section workflow-section">
+      <h2 className="section-title">工作流程</h2>
+
+      <select
+        className="workflow-select"
+        value={selected}
+        onChange={(e) => setSelected(e.target.value)}
+      >
+        {workflows.map((w) => (
+          <option key={w.dept} value={w.dept}>
+            {w.dept}
+          </option>
+        ))}
+      </select>
+
+      <div className="workflow-callout">
+        <p className="agent-dept">{workflow.dept}</p>
+        <h3 className="workflow-name">{workflow.name}</h3>
+        <p className="dept-duty">{workflow.purpose}</p>
+
+        <h4 className="dept-label">流程形狀判斷</h4>
+        <ul className="shape-list">
+          {workflow.shapeNotes.map((s) => (
+            <li className="shape-item" key={s.shape}>
+              <span className={`tag${s.use ? ' tag-shape-used' : ''}`}>{s.shape}</span>
+              <span className="shape-note">{s.note}</span>
+            </li>
+          ))}
+        </ul>
+
+        <h4 className="dept-label">流程節點</h4>
+        <div className="workflow-flow">
+          {workflow.flow.map((n, index) => (
+            <span className="flow-item" key={n.node}>
+              {index > 0 && <span className="flow-arrow">→</span>}
+              <span className="wf-node">
+                <span className="wf-node-id">{n.node}</span>
+                <span className="wf-node-label">{n.label}</span>
+                <span className={executorTagClass(n.executor, n.human)}>{n.executor}</span>
+              </span>
+            </span>
+          ))}
+        </div>
+
+        {workflow.branchNote && (
+          <div className="callout-note">
+            <div className="callout-note-title">{workflow.branchNote.title}</div>
+            <div className="callout-note-desc">{workflow.branchNote.desc}</div>
+          </div>
+        )}
+
+        <h4 className="dept-label">流程角色總表</h4>
+        <table className="workflow-table">
+          <thead>
+            <tr>
+              <th>節點</th>
+              <th>工作</th>
+              <th>執行者</th>
+            </tr>
+          </thead>
+          <tbody>
+            {workflow.flow.map((n) => (
+              <tr key={n.node}>
+                <td>{n.node}</td>
+                <td>{n.label}</td>
+                <td>{n.executor}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+
+        <h4 className="dept-label">最終結論</h4>
+        <div className="workflow-stats">
+          <span className="workflow-stat">
+            <strong>{workflow.conclusion.agentCount}</strong>個 Agent 節點
+          </span>
+          <span className="workflow-stat">
+            <strong>{workflow.conclusion.humanCount}</strong>個人工節點
+          </span>
+        </div>
+        <ul className="split-list">
+          {workflow.conclusion.points.map((point) => (
+            <li key={point}>{point}</li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  )
+}
 
 function renderPageContent(key) {
   switch (key) {
@@ -363,7 +656,7 @@ function App() {
               className={`page-view${activeView === item.key ? ' active' : ''}`}
               data-view={item.key}
             >
-              {renderPageContent(item.key)}
+              {item.key === 'workflow' ? <WorkflowView /> : renderPageContent(item.key)}
             </section>
           ))}
         </div>
