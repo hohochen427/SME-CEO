@@ -1,5 +1,14 @@
 import { useEffect, useRef, useState } from 'react'
+import mermaid from 'mermaid'
 import './App.css'
+
+mermaid.initialize({
+  startOnLoad: false,
+  theme: 'neutral',
+  securityLevel: 'loose',
+  fontFamily: 'inherit',
+  flowchart: { htmlLabels: true, curve: 'basis' },
+})
 
 const departments = [
   {
@@ -152,10 +161,16 @@ const workflows = [
       { node: 'C', label: '整理待辦事項', executor: 'Agent：待辦整理員' },
       { node: 'D', label: '檢查異常狀況', executor: 'Agent：營運監測員' },
       { node: 'E', label: '產出每日營運摘要', executor: 'Agent：營運摘要員' },
-      { node: 'F', label: '負責人檢視營運摘要', executor: '人', human: true },
+      { node: 'F', label: '負責人檢視營運摘要', executor: '人', human: true, decision: true },
       { node: 'G', label: '決定今日工作安排', executor: '人', human: true },
       { node: 'H', label: '通知相關部門', executor: '人', human: true },
       { node: 'I', label: '流程完成', executor: '系統終點' },
+    ],
+    edges: [
+      ['A', 'B'], ['B', 'C'], ['C', 'D'], ['D', 'E'], ['E', 'F'],
+      ['F', 'I', '營運正常'],
+      ['F', 'G', '需要調整'],
+      ['G', 'H'], ['H', 'I'],
     ],
     branchNote: {
       title: '負責人檢視營運摘要 → 營運正常',
@@ -192,11 +207,22 @@ const workflows = [
       { node: 'D', label: '準備製作資料', executor: 'Agent：製作資料員' },
       { node: 'E', label: '準備原料', executor: '人', human: true },
       { node: 'F', label: '製作產品', executor: '人', human: true },
-      { node: 'G', label: '品質檢查', executor: '人', human: true },
+      { node: 'G', label: '品質檢查', executor: '人', human: true, decision: true },
       { node: 'H', label: '包裝與入庫／待出貨', executor: '人', human: true },
       { node: 'I', label: '更新生產紀錄', executor: 'Agent：生產紀錄員' },
       { node: 'J', label: '負責人確認生產紀錄', executor: '人', human: true },
       { node: 'K', label: '流程完成', executor: '系統終點' },
+    ],
+    extraNodes: [
+      { node: 'G1', label: '決定異常處理方式', executor: '人', human: true, decision: true },
+    ],
+    edges: [
+      ['A', 'B'], ['B', 'C'], ['C', 'D'], ['D', 'E'], ['E', 'F'], ['F', 'G'],
+      ['G', 'H', '合格'],
+      ['H', 'I'], ['I', 'J'], ['J', 'K'],
+      ['G', 'G1', '不合格'],
+      ['G1', 'E', '重新製作'],
+      ['G1', 'I', '報廢／停止'],
     ],
     branchNote: {
       title: '品質檢查 → 不合格',
@@ -235,6 +261,9 @@ const workflows = [
       { node: 'G', label: '送出回覆', executor: '人', human: true },
       { node: 'H', label: '流程完成', executor: '系統終點' },
     ],
+    edges: [
+      ['A', 'B'], ['B', 'C'], ['C', 'D'], ['D', 'E'], ['E', 'F'], ['F', 'G'], ['G', 'H'],
+    ],
     branchNote: null,
     conclusion: {
       agentCount: 4,
@@ -269,6 +298,9 @@ const workflows = [
       { node: 'G', label: '更新庫存紀錄', executor: 'Agent：庫存紀錄員' },
       { node: 'H', label: '流程完成', executor: '系統終點' },
     ],
+    edges: [
+      ['A', 'B'], ['B', 'C'], ['C', 'D'], ['D', 'E'], ['E', 'F'], ['F', 'G'], ['G', 'H'],
+    ],
     branchNote: null,
     conclusion: {
       agentCount: 4,
@@ -300,12 +332,18 @@ const workflows = [
       { node: 'C', label: '整理品牌相關資料', executor: 'Agent：品牌資料員' },
       { node: 'D', label: '撰寫內容初稿', executor: 'Agent：內容撰寫員' },
       { node: 'E', label: '整理發布素材', executor: 'Agent：素材整理員' },
-      { node: 'F', label: '負責人審核', executor: '人', human: true },
+      { node: 'F', label: '負責人審核', executor: '人', human: true, decision: true },
       { node: 'G', label: '發布內容', executor: '人', human: true },
       { node: 'H', label: '收集發布成效', executor: '系統或人提供資料' },
       { node: 'I', label: '整理成效分析', executor: 'Agent：成效分析員' },
       { node: 'J', label: '負責人檢視成效', executor: '人', human: true },
       { node: 'K', label: '流程完成', executor: '系統終點' },
+    ],
+    edges: [
+      ['A', 'B'], ['B', 'C'], ['C', 'D'], ['D', 'E'], ['E', 'F'],
+      ['F', 'G', '核准'],
+      ['G', 'H'], ['H', 'I'], ['I', 'J'], ['J', 'K'],
+      ['F', 'D', '退回修改'],
     ],
     branchNote: {
       title: '負責人審核 → 退回修改',
@@ -319,10 +357,60 @@ const workflows = [
   },
 ]
 
-function executorTagClass(executor, human) {
-  if (human) return 'tag tag-human'
-  if (executor.startsWith('Agent')) return 'tag'
-  return 'tag tag-system'
+function mermaidNodeDef(n) {
+  const label = `${n.node}<br/>${n.label}`
+  if (n.executor.startsWith('Agent')) return `${n.node}["${label}"]:::agentNode`
+  if (n.human) {
+    return n.decision ? `${n.node}{"${label}"}:::humanNode` : `${n.node}("${label}"):::humanNode`
+  }
+  return `${n.node}(["${label}"]):::sysNode`
+}
+
+function buildMermaidDefinition(workflow) {
+  const allNodes = [...workflow.flow, ...(workflow.extraNodes ?? [])]
+  const nodeLines = allNodes.map(mermaidNodeDef)
+  const edgeLines = workflow.edges.map(([from, to, edgeLabel]) =>
+    edgeLabel ? `${from} -->|${edgeLabel}| ${to}` : `${from} --> ${to}`
+  )
+  return [
+    'flowchart TD',
+    ...nodeLines.map((line) => `  ${line}`),
+    ...edgeLines.map((line) => `  ${line}`),
+    '  classDef agentNode fill:#006CB7,stroke:#00518c,stroke-width:1px,color:#ffffff;',
+    '  classDef humanNode fill:#FF8C00,stroke:#c96f00,stroke-width:1px,color:#1f2937;',
+    '  classDef sysNode fill:#ffffff,stroke:#cccccc,stroke-width:1px,color:#666666,stroke-dasharray:3 3;',
+  ].join('\n')
+}
+
+let mermaidRenderCount = 0
+
+function MermaidDiagram({ definition }) {
+  const containerRef = useRef(null)
+
+  useEffect(() => {
+    let cancelled = false
+    mermaidRenderCount += 1
+    const id = `wf-mermaid-${mermaidRenderCount}`
+
+    mermaid
+      .render(id, definition)
+      .then(({ svg }) => {
+        if (!cancelled && containerRef.current) {
+          containerRef.current.innerHTML = svg
+        }
+      })
+      .catch(() => {
+        if (!cancelled && containerRef.current) {
+          containerRef.current.textContent = '流程圖載入失敗'
+        }
+      })
+
+    return () => {
+      cancelled = true
+    }
+  }, [definition])
+
+  return <div className="mermaid-diagram" ref={containerRef} />
 }
 
 function WorkflowView() {
@@ -361,18 +449,24 @@ function WorkflowView() {
         </ul>
 
         <h4 className="dept-label">流程節點</h4>
-        <div className="workflow-flow">
-          {workflow.flow.map((n, index) => (
-            <span className="flow-item" key={n.node}>
-              {index > 0 && <span className="flow-arrow">→</span>}
-              <span className="wf-node">
-                <span className="wf-node-id">{n.node}</span>
-                <span className="wf-node-label">{n.label}</span>
-                <span className={executorTagClass(n.executor, n.human)}>{n.executor}</span>
-              </span>
-            </span>
-          ))}
+        <div className="mermaid-legend">
+          <span className="legend-item">
+            <span className="legend-swatch legend-agent" />
+            Agent 節點
+          </span>
+          <span className="legend-item">
+            <span className="legend-swatch legend-human" />
+            一定要人
+          </span>
+          <span className="legend-item">
+            <span className="legend-swatch legend-sys" />
+            流程起點／終點
+          </span>
         </div>
+        <MermaidDiagram
+          key={workflow.dept}
+          definition={buildMermaidDefinition(workflow)}
+        />
 
         {workflow.branchNote && (
           <div className="callout-note">

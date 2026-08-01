@@ -553,34 +553,53 @@
   color: var(--text-light);
 }
 
-.workflow-flow {
+.mermaid-legend {
   display: flex;
   flex-wrap: wrap;
-  align-items: stretch;
-  gap: 6px;
-  margin-bottom: 8px;
+  gap: 16px;
+  margin-bottom: 12px;
 }
 
-.wf-node {
-  display: flex;
-  flex-direction: column;
+.legend-item {
+  display: inline-flex;
   align-items: center;
-  gap: 4px;
-  padding: 8px 10px;
-  border: 1px solid var(--border);
-  border-radius: 3px;
-  min-width: 112px;
-  text-align: center;
-}
-
-.wf-node-id {
-  font-size: 11px;
+  gap: 6px;
+  font-size: 13px;
   color: var(--text-light);
 }
 
-.wf-node-label {
-  font-size: 13px;
-  font-weight: 500;
+.legend-swatch {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border-radius: 2px;
+  border: 1px solid var(--border);
+}
+
+.legend-agent {
+  background: #006cb7;
+  border-color: #00518c;
+}
+
+.legend-human {
+  background: #ff8c00;
+  border-color: #c96f00;
+}
+
+.legend-sys {
+  background: #fff;
+  border-color: #ccc;
+  border-style: dashed;
+}
+
+.mermaid-diagram {
+  overflow-x: auto;
+  margin-bottom: 8px;
+}
+
+.mermaid-diagram svg {
+  max-width: 100%;
+  height: auto;
 }
 
 .callout-note {
@@ -641,12 +660,8 @@
 }
 
 @media (max-width: 640px) {
-  .workflow-flow {
-    flex-direction: column;
-  }
-
-  .wf-node {
-    width: 100%;
+  .mermaid-legend {
+    gap: 10px 16px;
   }
 
   .workflow-table {
