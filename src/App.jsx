@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from 'react'
 import './App.css'
 
 const departments = [
@@ -113,166 +114,260 @@ const unusedAgentTypes = [
   },
 ]
 
-function App() {
-  return (
-    <div className="page-container">
-      <section className="section hero-section">
-        <h1 className="company-name">初禾烘焙</h1>
-        <p className="company-tagline">社區手作烘焙，用心做每一份日常</p>
-        <button type="button" className="enter-button">進入公司</button>
-      </section>
+const navItems = [
+  { key: 'home', label: '公司首頁', placeholder: false },
+  { key: 'war-room', label: 'CEO 戰情室', placeholder: true },
+  { key: 'organization', label: '組織圖', placeholder: false },
+  { key: 'departments', label: '部門', placeholder: false },
+  { key: 'agents', label: 'AI 員工', placeholder: false },
+  { key: 'workflow', label: '工作流程', placeholder: true },
+  { key: 'knowledge', label: '知識庫', placeholder: true },
+  { key: 'review', label: '審核中心', placeholder: true },
+  { key: 'permissions', label: '權限', placeholder: true },
+  { key: 'automation', label: '自動化', placeholder: true },
+]
 
-      <section className="section info-section">
-        <h2 className="section-title">公司資訊</h2>
-        <dl className="info-list">
-          <div className="info-item">
-            <dt>產業</dt>
-            <dd>社區手作烘焙</dd>
+function renderPageContent(key) {
+  switch (key) {
+    case 'home':
+      return (
+        <>
+          <div className="section hero-section">
+            <h1 className="company-name">初禾烘焙</h1>
+            <p className="company-tagline">社區手作烘焙，用心做每一份日常</p>
+            <button type="button" className="enter-button">進入公司</button>
           </div>
-          <div className="info-item">
-            <dt>成立年份</dt>
-            <dd>1999 年</dd>
-          </div>
-          <div className="info-item">
-            <dt>規模</dt>
-            <dd>5 人以下</dd>
-          </div>
-          <div className="info-item">
-            <dt>主要業務</dt>
-            <dd>手作烘焙產品製作與販售</dd>
-          </div>
-          <div className="info-item">
-            <dt>負責人</dt>
-            <dd>林初禾</dd>
-          </div>
-        </dl>
-      </section>
 
-      <section className="section org-section">
-        <h2 className="section-title">組織架構</h2>
-        <div className="org-chart">
-          <div className="org-tree">
-            <div className="org-node org-node-root">初禾烘焙</div>
-            <div className="org-link" />
-            <div className="org-node">{leadDepartment.name}</div>
-            <div className="org-link" />
-            <div className="org-children">
-              {subDepartments.map((dept) => (
-                <div className="org-child" key={dept.name}>
-                  <div className="org-node">{dept.name}</div>
-                </div>
-              ))}
+          <div className="section info-section">
+            <h2 className="section-title">公司資訊</h2>
+            <dl className="info-list">
+              <div className="info-item">
+                <dt>產業</dt>
+                <dd>社區手作烘焙</dd>
+              </div>
+              <div className="info-item">
+                <dt>成立年份</dt>
+                <dd>1999 年</dd>
+              </div>
+              <div className="info-item">
+                <dt>規模</dt>
+                <dd>5 人以下</dd>
+              </div>
+              <div className="info-item">
+                <dt>主要業務</dt>
+                <dd>手作烘焙產品製作與販售</dd>
+              </div>
+              <div className="info-item">
+                <dt>負責人</dt>
+                <dd>林初禾</dd>
+              </div>
+            </dl>
+          </div>
+        </>
+      )
+
+    case 'organization':
+      return (
+        <div className="section org-section">
+          <h2 className="section-title">組織架構</h2>
+          <div className="org-chart">
+            <div className="org-tree">
+              <div className="org-node org-node-root">初禾烘焙</div>
+              <div className="org-link" />
+              <div className="org-node">{leadDepartment.name}</div>
+              <div className="org-link" />
+              <div className="org-children">
+                {subDepartments.map((dept) => (
+                  <div className="org-child" key={dept.name}>
+                    <div className="org-node">{dept.name}</div>
+                  </div>
+                ))}
+              </div>
             </div>
           </div>
         </div>
-      </section>
+      )
 
-      <section className="section blueprint-section">
-        <h2 className="section-title">Department Blueprint</h2>
-        <div className="blueprint-grid">
-          {departments.map((dept) => (
-            <article className="dept-card" key={dept.name}>
-              <h3 className="dept-name">{dept.name}</h3>
-              <p className="dept-duty">{dept.duty}</p>
+    case 'departments':
+      return (
+        <div className="section blueprint-section">
+          <h2 className="section-title">Department Blueprint</h2>
+          <div className="blueprint-grid">
+            {departments.map((dept) => (
+              <article className="dept-card" key={dept.name}>
+                <h3 className="dept-name">{dept.name}</h3>
+                <p className="dept-duty">{dept.duty}</p>
 
-              <h4 className="dept-label">工作流程</h4>
-              <div className="dept-flow">
-                {dept.flow.map((step, index) => (
-                  <span className="flow-item" key={step}>
-                    {index > 0 && <span className="flow-arrow">→</span>}
-                    <span className="flow-step">{step}</span>
-                  </span>
-                ))}
-              </div>
-
-              <div className="dept-split">
-                <div className="split-group">
-                  <h4 className="dept-label">AI 負責</h4>
-                  <ul className="split-list">
-                    {dept.ai.map((task) => (
-                      <li key={task}>{task}</li>
-                    ))}
-                  </ul>
+                <h4 className="dept-label">工作流程</h4>
+                <div className="dept-flow">
+                  {dept.flow.map((step, index) => (
+                    <span className="flow-item" key={step}>
+                      {index > 0 && <span className="flow-arrow">→</span>}
+                      <span className="flow-step">{step}</span>
+                    </span>
+                  ))}
                 </div>
-                <div className="split-group">
-                  <h4 className="dept-label">人負責</h4>
-                  <ul className="split-list">
-                    {dept.human.map((task) => (
-                      <li key={task}>{task}</li>
-                    ))}
-                  </ul>
+
+                <div className="dept-split">
+                  <div className="split-group">
+                    <h4 className="dept-label">AI 負責</h4>
+                    <ul className="split-list">
+                      {dept.ai.map((task) => (
+                        <li key={task}>{task}</li>
+                      ))}
+                    </ul>
+                  </div>
+                  <div className="split-group">
+                    <h4 className="dept-label">人負責</h4>
+                    <ul className="split-list">
+                      {dept.human.map((task) => (
+                        <li key={task}>{task}</li>
+                      ))}
+                    </ul>
+                  </div>
                 </div>
-              </div>
-            </article>
-          ))}
+              </article>
+            ))}
+          </div>
         </div>
-      </section>
+      )
 
-      <section className="section agent-section">
-        <h2 className="section-title">Agent Team</h2>
-        <p className="agent-dept">{AGENT_TEAM_DEPT}</p>
+    case 'agents':
+      return (
+        <div className="section agent-section">
+          <h2 className="section-title">Agent Team</h2>
+          <p className="agent-dept">{AGENT_TEAM_DEPT}</p>
 
-        <h3 className="subsection-title">流程分工總覽</h3>
-        <ol className="agent-flow">
-          {agentFlow.map((item) => (
-            <li className="agent-flow-row" key={item.step}>
-              <span className="flow-step">{item.step}</span>
-              {item.type ? (
-                <span className="tag">{item.type}</span>
-              ) : (
-                <span className="tag tag-human">留人</span>
-              )}
-            </li>
-          ))}
-        </ol>
+          <h3 className="subsection-title">流程分工總覽</h3>
+          <ol className="agent-flow">
+            {agentFlow.map((item) => (
+              <li className="agent-flow-row" key={item.step}>
+                <span className="flow-step">{item.step}</span>
+                {item.type ? (
+                  <span className="tag">{item.type}</span>
+                ) : (
+                  <span className="tag tag-human">留人</span>
+                )}
+              </li>
+            ))}
+          </ol>
 
-        <h3 className="subsection-title">Agent 清單</h3>
-        <div className="agent-grid">
-          {agents.map((agent) => (
-            <article className="agent-card" key={agent.no}>
-              <div className="agent-head">
-                <span className="agent-no">{agent.no}</span>
-                <h4 className="agent-name">{agent.name}</h4>
-              </div>
-              <span className="tag">{agent.type}</span>
-              <p className="agent-meta">{AGENT_TEAM_DEPT}</p>
-              <p className="agent-duty">{agent.duty}</p>
-              <div className="agent-owner">
-                <span className="agent-owner-label">建議的負責人</span>
-                <span className="agent-owner-blank" />
-              </div>
-            </article>
-          ))}
+          <h3 className="subsection-title">Agent 清單</h3>
+          <div className="agent-grid">
+            {agents.map((agent) => (
+              <article className="agent-card" key={agent.no}>
+                <div className="agent-head">
+                  <span className="agent-no">{agent.no}</span>
+                  <h4 className="agent-name">{agent.name}</h4>
+                </div>
+                <span className="tag">{agent.type}</span>
+                <p className="agent-meta">{AGENT_TEAM_DEPT}</p>
+                <p className="agent-duty">{agent.duty}</p>
+                <div className="agent-owner">
+                  <span className="agent-owner-label">建議的負責人</span>
+                  <span className="agent-owner-blank" />
+                </div>
+              </article>
+            ))}
+          </div>
+
+          <h3 className="subsection-title">留給人的步驟</h3>
+          <div className="agent-grid">
+            {humanSteps.map((item) => (
+              <article className="agent-card" key={item.step}>
+                <div className="agent-head">
+                  <h4 className="agent-name">{item.step}</h4>
+                  <span className="tag tag-human">留人</span>
+                </div>
+                <p className="agent-duty">{item.reason}</p>
+                <ul className="split-list">
+                  {item.points.map((point) => (
+                    <li key={point}>{point}</li>
+                  ))}
+                </ul>
+              </article>
+            ))}
+          </div>
+
+          <h3 className="subsection-title">暫時不需要的 Agent 類型</h3>
+          <ul className="unused-list">
+            {unusedAgentTypes.map((item) => (
+              <li className="unused-item" key={item.type}>
+                <span className="unused-type">{item.type}</span>
+                <span className="unused-note">{item.note}</span>
+              </li>
+            ))}
+          </ul>
         </div>
+      )
 
-        <h3 className="subsection-title">留給人的步驟</h3>
-        <div className="agent-grid">
-          {humanSteps.map((item) => (
-            <article className="agent-card" key={item.step}>
-              <div className="agent-head">
-                <h4 className="agent-name">{item.step}</h4>
-                <span className="tag tag-human">留人</span>
-              </div>
-              <p className="agent-duty">{item.reason}</p>
-              <ul className="split-list">
-                {item.points.map((point) => (
-                  <li key={point}>{point}</li>
-                ))}
-              </ul>
-            </article>
-          ))}
+    default: {
+      const label = navItems.find((item) => item.key === key)?.label ?? ''
+      return (
+        <div className="section">
+          <h2 className="section-title">{label}</h2>
+          <div className="placeholder-view">
+            <span className="placeholder-text">待建</span>
+          </div>
         </div>
+      )
+    }
+  }
+}
 
-        <h3 className="subsection-title">暫時不需要的 Agent 類型</h3>
-        <ul className="unused-list">
-          {unusedAgentTypes.map((item) => (
-            <li className="unused-item" key={item.type}>
-              <span className="unused-type">{item.type}</span>
-              <span className="unused-note">{item.note}</span>
+function App() {
+  const [activeView, setActiveView] = useState('home')
+  const contentRef = useRef(null)
+
+  useEffect(() => {
+    if (contentRef.current) {
+      contentRef.current.scrollTop = 0
+    }
+  }, [activeView])
+
+  const currentLabel = navItems.find((item) => item.key === activeView)?.label ?? ''
+
+  return (
+    <div className="workspace">
+      <nav className="sidebar">
+        <div className="sidebar-brand">初禾烘焙</div>
+        <ul className="sidebar-nav">
+          {navItems.map((item) => (
+            <li key={item.key}>
+              <button
+                type="button"
+                className={`sidebar-item${activeView === item.key ? ' active' : ''}${
+                  item.placeholder ? ' placeholder' : ''
+                }`}
+                data-view={item.key}
+                onClick={() => setActiveView(item.key)}
+              >
+                <span className="sidebar-item-label">{item.label}</span>
+                {item.placeholder && <span className="sidebar-badge">待建</span>}
+              </button>
             </li>
           ))}
         </ul>
-      </section>
+        <div className="sidebar-footer">AI 起草 · 人審核 · 人發送</div>
+      </nav>
+
+      <div className="main-area">
+        <header className="main-header">
+          <div className="view-title">{currentLabel}</div>
+        </header>
+
+        <div className="main-content" ref={contentRef}>
+          {navItems.map((item) => (
+            <section
+              key={item.key}
+              className={`page-view${activeView === item.key ? ' active' : ''}`}
+              data-view={item.key}
+            >
+              {renderPageContent(item.key)}
+            </section>
+          ))}
+        </div>
+      </div>
     </div>
   )
 }

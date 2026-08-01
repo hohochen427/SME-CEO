@@ -1,7 +1,118 @@
-.page-container {
-  max-width: 720px;
+.workspace {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr);
+  height: 100vh;
+}
+
+.sidebar {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  background: #1f3329;
+  color: #e9ede9;
+}
+
+.sidebar-brand {
+  flex-shrink: 0;
+  padding: 22px 20px 16px;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.sidebar-nav {
+  list-style: none;
+  margin: 0;
+  padding: 4px 0;
+  flex: 1;
+  overflow-y: auto;
+}
+
+.sidebar-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  border: none;
+  border-left: 3px solid transparent;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 14px;
+  text-align: left;
+  padding: 10px 20px;
+  cursor: pointer;
+}
+
+.sidebar-item:hover {
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.sidebar-item.active {
+  background: rgba(255, 255, 255, 0.1);
+  border-left-color: #4f9d72;
+  font-weight: 600;
+}
+
+.sidebar-item.placeholder {
+  color: rgba(233, 237, 233, 0.5);
+}
+
+.sidebar-item.placeholder.active {
+  color: #e9ede9;
+}
+
+.sidebar-badge {
+  flex-shrink: 0;
+  font-size: 10px;
+  padding: 1px 6px;
+  border: 1px solid rgba(233, 237, 233, 0.35);
+  border-radius: 3px;
+}
+
+.sidebar-footer {
+  flex-shrink: 0;
+  padding: 14px 20px 20px;
+  font-size: 11px;
+  color: rgba(233, 237, 233, 0.55);
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.main-area {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  min-width: 0;
+  background: #f4f3ee;
+}
+
+.main-header {
+  flex-shrink: 0;
+  padding: 18px 32px;
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
+}
+
+.view-title {
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.main-content {
+  flex: 1;
+  overflow-y: auto;
+  padding: 32px;
+}
+
+.page-view {
+  display: none;
+  max-width: 840px;
   margin: 0 auto;
-  padding: 48px 24px;
+}
+
+.page-view.active {
+  display: block;
 }
 
 .section {
@@ -365,7 +476,73 @@
   color: var(--text-light);
 }
 
+.placeholder-view {
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--bg);
+  min-height: 220px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.placeholder-text {
+  color: #999;
+  font-size: 16px;
+}
+
 @media (max-width: 640px) {
+  .workspace {
+    grid-template-columns: 84px minmax(0, 1fr);
+  }
+
+  .sidebar-brand {
+    padding: 16px 8px 12px;
+    font-size: 12px;
+    text-align: center;
+  }
+
+  .sidebar-item {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+    padding: 10px 8px;
+    font-size: 11px;
+  }
+
+  .sidebar-item-label {
+    white-space: normal;
+    line-height: 1.3;
+  }
+
+  .sidebar-badge {
+    font-size: 9px;
+    padding: 0 4px;
+  }
+
+  .sidebar-footer {
+    padding: 10px 8px 14px;
+    font-size: 9px;
+    line-height: 1.4;
+  }
+
+  .main-header {
+    padding: 14px 16px;
+  }
+
+  .view-title {
+    font-size: 16px;
+  }
+
+  .main-content {
+    padding: 16px;
+  }
+
+  .page-view {
+    max-width: 100%;
+  }
+
+
   .blueprint-grid,
   .agent-grid {
     grid-template-columns: minmax(0, 1fr);
