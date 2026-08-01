@@ -588,26 +588,35 @@ function renderPageContent(key, helpers = {}) {
         return wf ? wf.flow.filter((n) => n.executor.startsWith('Agent：')) : []
       }
 
-      const renderAgentBranch = (deptName) => {
+      const renderDeptUnit = (deptName) => {
         const agentNodes = agentNodesFor(deptName)
-        if (agentNodes.length === 0) return null
         return (
-          <>
-            <div className="org-link" />
-            <div className="org-children">
-              {agentNodes.map((n) => (
-                <div className="org-child" key={n.node}>
-                  <button
-                    type="button"
-                    className="org-node org-node-agent"
-                    onClick={() => onGoToWorkflow?.(deptName, n.executor)}
-                  >
-                    {n.executor.replace('Agent：', '')}
-                  </button>
+          <div className="pyramid-unit">
+            <button
+              type="button"
+              className="org-node"
+              onClick={() => onGoToWorkflow?.(deptName)}
+            >
+              {deptName}
+            </button>
+            {agentNodes.length > 0 && (
+              <>
+                <div className="org-link" />
+                <div className="agent-cluster">
+                  {agentNodes.map((n) => (
+                    <button
+                      type="button"
+                      className="org-node org-node-agent"
+                      key={n.node}
+                      onClick={() => onGoToWorkflow?.(deptName, n.executor)}
+                    >
+                      {n.executor.replace('Agent：', '')}
+                    </button>
+                  ))}
                 </div>
-              ))}
-            </div>
-          </>
+              </>
+            )}
+          </div>
         )
       }
 
@@ -616,29 +625,15 @@ function renderPageContent(key, helpers = {}) {
           <h2 className="section-title">組織架構</h2>
           <p className="dept-duty">點選部門或 Agent 節點可查看該部門的工作流程。</p>
           <div className="org-chart">
-            <div className="org-tree">
+            <div className="pyramid">
               <div className="org-node org-node-root">初禾烘焙</div>
               <div className="org-link" />
-              <button
-                type="button"
-                className="org-node"
-                onClick={() => onGoToWorkflow?.(leadDepartment.name)}
-              >
-                {leadDepartment.name}
-              </button>
-              {renderAgentBranch(leadDepartment.name)}
+              {renderDeptUnit(leadDepartment.name)}
               <div className="org-link" />
-              <div className="org-children">
+              <div className="pyramid-row">
                 {subDepartments.map((dept) => (
-                  <div className="org-child" key={dept.name}>
-                    <button
-                      type="button"
-                      className="org-node"
-                      onClick={() => onGoToWorkflow?.(dept.name)}
-                    >
-                      {dept.name}
-                    </button>
-                    {renderAgentBranch(dept.name)}
+                  <div className="pyramid-cell" key={dept.name}>
+                    {renderDeptUnit(dept.name)}
                   </div>
                 ))}
               </div>
