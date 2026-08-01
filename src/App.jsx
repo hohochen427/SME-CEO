@@ -582,11 +582,39 @@ function renderPageContent(key, helpers = {}) {
         </>
       )
 
-    case 'organization':
+    case 'organization': {
+      const agentNodesFor = (deptName) => {
+        const wf = workflows.find((w) => w.dept === deptName)
+        return wf ? wf.flow.filter((n) => n.executor.startsWith('Agent：')) : []
+      }
+
+      const renderAgentBranch = (deptName) => {
+        const agentNodes = agentNodesFor(deptName)
+        if (agentNodes.length === 0) return null
+        return (
+          <>
+            <div className="org-link" />
+            <div className="org-children">
+              {agentNodes.map((n) => (
+                <div className="org-child" key={n.node}>
+                  <button
+                    type="button"
+                    className="org-node org-node-agent"
+                    onClick={() => onGoToWorkflow?.(deptName, n.executor)}
+                  >
+                    {n.executor.replace('Agent：', '')}
+                  </button>
+                </div>
+              ))}
+            </div>
+          </>
+        )
+      }
+
       return (
         <div className="section org-section">
           <h2 className="section-title">組織架構</h2>
-          <p className="dept-duty">點選部門可查看該部門的工作流程。</p>
+          <p className="dept-duty">點選部門或 Agent 節點可查看該部門的工作流程。</p>
           <div className="org-chart">
             <div className="org-tree">
               <div className="org-node org-node-root">初禾烘焙</div>
@@ -598,6 +626,7 @@ function renderPageContent(key, helpers = {}) {
               >
                 {leadDepartment.name}
               </button>
+              {renderAgentBranch(leadDepartment.name)}
               <div className="org-link" />
               <div className="org-children">
                 {subDepartments.map((dept) => (
@@ -609,26 +638,7 @@ function renderPageContent(key, helpers = {}) {
                     >
                       {dept.name}
                     </button>
-                    {dept.name === AGENT_TEAM_DEPT && (
-                      <>
-                        <div className="org-link" />
-                        <div className="org-children">
-                          {agents.map((agent) => (
-                            <div className="org-child" key={agent.no}>
-                              <button
-                                type="button"
-                                className="org-node org-node-agent"
-                                onClick={() =>
-                                  onGoToWorkflow?.(AGENT_TEAM_DEPT, `Agent：${agent.name}`)
-                                }
-                              >
-                                {agent.name}
-                              </button>
-                            </div>
-                          ))}
-                        </div>
-                      </>
-                    )}
+                    {renderAgentBranch(dept.name)}
                   </div>
                 ))}
               </div>
@@ -636,6 +646,7 @@ function renderPageContent(key, helpers = {}) {
           </div>
         </div>
       )
+    }
 
     case 'departments':
       return (
