@@ -198,11 +198,25 @@
 }
 
 .org-node {
+  font: inherit;
   font-size: 14px;
   padding: 6px 14px;
   border: 1px solid var(--border);
   border-radius: 3px;
   white-space: nowrap;
+  background: var(--bg);
+  color: var(--text);
+  margin: 0;
+}
+
+button.org-node {
+  cursor: pointer;
+}
+
+button.org-node:hover,
+button.org-node:focus-visible {
+  border-color: var(--text);
+  background: #f4f3ee;
 }
 
 .org-node-root {
@@ -390,6 +404,16 @@
   border: 1px solid var(--border);
   border-radius: 4px;
   padding: 16px;
+}
+
+.agent-card-link {
+  cursor: pointer;
+}
+
+.agent-card-link:hover,
+.agent-card-link:focus-visible {
+  border-color: var(--text);
+  background: #f4f3ee;
 }
 
 .agent-head {
@@ -639,6 +663,11 @@
 .workflow-table th {
   color: var(--text-light);
   font-weight: 500;
+}
+
+.wf-row-highlight td {
+  background: #eef6f1;
+  font-weight: 600;
 }
 
 .workflow-stats {

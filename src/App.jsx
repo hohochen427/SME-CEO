@@ -384,7 +384,7 @@ function buildMermaidDefinition(workflow) {
 
 let mermaidRenderCount = 0
 
-function MermaidDiagram({ definition }) {
+function MermaidDiagram({ definition, onRendered }) {
   const containerRef = useRef(null)
 
   useEffect(() => {
@@ -397,6 +397,7 @@ function MermaidDiagram({ definition }) {
       .then(({ svg }) => {
         if (!cancelled && containerRef.current) {
           containerRef.current.innerHTML = svg
+          onRendered?.()
         }
       })
       .catch(() => {
@@ -413,9 +414,27 @@ function MermaidDiagram({ definition }) {
   return <div className="mermaid-diagram" ref={containerRef} />
 }
 
-function WorkflowView() {
+function WorkflowView({ focus }) {
   const [selected, setSelected] = useState(workflows[0].dept)
+  const [diagramReady, setDiagramReady] = useState(false)
+  const highlightRowRef = useRef(null)
   const workflow = workflows.find((w) => w.dept === selected) ?? workflows[0]
+
+  useEffect(() => {
+    if (focus?.dept) {
+      setSelected(focus.dept)
+    }
+  }, [focus])
+
+  useEffect(() => {
+    setDiagramReady(false)
+  }, [workflow.dept])
+
+  useEffect(() => {
+    if (focus?.node && diagramReady && highlightRowRef.current) {
+      highlightRowRef.current.scrollIntoView({ block: 'center' })
+    }
+  }, [focus, selected, diagramReady])
 
   return (
     <div className="section workflow-section">
@@ -466,6 +485,7 @@ function WorkflowView() {
         <MermaidDiagram
           key={workflow.dept}
           definition={buildMermaidDefinition(workflow)}
+          onRendered={() => setDiagramReady(true)}
         />
 
         {workflow.branchNote && (
@@ -485,13 +505,20 @@ function WorkflowView() {
             </tr>
           </thead>
           <tbody>
-            {workflow.flow.map((n) => (
-              <tr key={n.node}>
-                <td>{n.node}</td>
-                <td>{n.label}</td>
-                <td>{n.executor}</td>
-              </tr>
-            ))}
+            {workflow.flow.map((n) => {
+              const isFocused = focus?.dept === workflow.dept && focus?.node === n.executor
+              return (
+                <tr
+                  key={n.node}
+                  ref={isFocused ? highlightRowRef : null}
+                  className={isFocused ? 'wf-row-highlight' : undefined}
+                >
+                  <td>{n.node}</td>
+                  <td>{n.label}</td>
+                  <td>{n.executor}</td>
+                </tr>
+              )
+            })}
           </tbody>
         </table>
 
@@ -514,7 +541,9 @@ function WorkflowView() {
   )
 }
 
-function renderPageContent(key) {
+function renderPageContent(key, helpers = {}) {
+  const { onGoToWorkflow } = helpers
+
   switch (key) {
     case 'home':
       return (
@@ -557,16 +586,29 @@ function renderPageContent(key) {
       return (
         <div className="section org-section">
           <h2 className="section-title">組織架構</h2>
+          <p className="dept-duty">點選部門可查看該部門的工作流程。</p>
           <div className="org-chart">
             <div className="org-tree">
               <div className="org-node org-node-root">初禾烘焙</div>
               <div className="org-link" />
-              <div className="org-node">{leadDepartment.name}</div>
+              <button
+                type="button"
+                className="org-node"
+                onClick={() => onGoToWorkflow?.(leadDepartment.name)}
+              >
+                {leadDepartment.name}
+              </button>
               <div className="org-link" />
               <div className="org-children">
                 {subDepartments.map((dept) => (
                   <div className="org-child" key={dept.name}>
-                    <div className="org-node">{dept.name}</div>
+                    <button
+                      type="button"
+                      className="org-node"
+                      onClick={() => onGoToWorkflow?.(dept.name)}
+                    >
+                      {dept.name}
+                    </button>
                   </div>
                 ))}
               </div>
@@ -640,9 +682,22 @@ function renderPageContent(key) {
           </ol>
 
           <h3 className="subsection-title">Agent 清單</h3>
+          <p className="dept-duty">點選 Agent 卡片可查看該部門工作流程中的對應節點。</p>
           <div className="agent-grid">
             {agents.map((agent) => (
-              <article className="agent-card" key={agent.no}>
+              <div
+                className="agent-card agent-card-link"
+                key={agent.no}
+                role="button"
+                tabIndex={0}
+                onClick={() => onGoToWorkflow?.(AGENT_TEAM_DEPT, `Agent：${agent.name}`)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault()
+                    onGoToWorkflow?.(AGENT_TEAM_DEPT, `Agent：${agent.name}`)
+                  }
+                }}
+              >
                 <div className="agent-head">
                   <span className="agent-no">{agent.no}</span>
                   <h4 className="agent-name">{agent.name}</h4>
@@ -654,7 +709,7 @@ function renderPageContent(key) {
                   <span className="agent-owner-label">建議的負責人</span>
                   <span className="agent-owner-blank" />
                 </div>
-              </article>
+              </div>
             ))}
           </div>
 
@@ -704,6 +759,7 @@ function renderPageContent(key) {
 
 function App() {
   const [activeView, setActiveView] = useState('home')
+  const [workflowFocus, setWorkflowFocus] = useState(null)
   const contentRef = useRef(null)
 
   useEffect(() => {
@@ -711,6 +767,11 @@ function App() {
       contentRef.current.scrollTop = 0
     }
   }, [activeView])
+
+  const goToWorkflow = (dept, node) => {
+    setWorkflowFocus({ dept, node: node ?? null })
+    setActiveView('workflow')
+  }
 
   const currentLabel = navItems.find((item) => item.key === activeView)?.label ?? ''
 
@@ -750,7 +811,11 @@ function App() {
               className={`page-view${activeView === item.key ? ' active' : ''}`}
               data-view={item.key}
             >
-              {item.key === 'workflow' ? <WorkflowView /> : renderPageContent(item.key)}
+              {item.key === 'workflow' ? (
+                <WorkflowView focus={workflowFocus} />
+              ) : (
+                renderPageContent(item.key, { onGoToWorkflow: goToWorkflow })
+              )}
             </section>
           ))}
         </div>
