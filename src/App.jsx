@@ -38,6 +38,8 @@ const departments = [
   },
 ]
 
+const [leadDepartment, ...subDepartments] = departments
+
 function App() {
   return (
     <div className="page-container">
@@ -56,7 +58,7 @@ function App() {
           </div>
           <div className="info-item">
             <dt>成立年份</dt>
-            <dd>2026 年</dd>
+            <dd>1999 年</dd>
           </div>
           <div className="info-item">
             <dt>規模</dt>
@@ -68,15 +70,27 @@ function App() {
           </div>
           <div className="info-item">
             <dt>負責人</dt>
-            <dd>王小明</dd>
+            <dd>林初夏</dd>
           </div>
         </dl>
       </section>
 
       <section className="section org-section">
         <h2 className="section-title">組織架構</h2>
-        <div className="org-placeholder">
-          <span className="placeholder-text">部門待建</span>
+        <div className="org-chart">
+          <div className="org-tree">
+            <div className="org-node org-node-root">初禾烘焙</div>
+            <div className="org-link" />
+            <div className="org-node">{leadDepartment.name}</div>
+            <div className="org-link" />
+            <div className="org-children">
+              {subDepartments.map((dept) => (
+                <div className="org-child" key={dept.name}>
+                  <div className="org-node">{dept.name}</div>
+                </div>
+              ))}
+            </div>
+          </div>
         </div>
       </section>
 
