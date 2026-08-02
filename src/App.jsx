@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import mermaid from 'mermaid'
 import KnowledgeHub from './KnowledgeHub'
 import ReviewCenter from './ReviewCenter'
+import GovernanceCenter from './GovernanceCenter'
 import './App.css'
 
 mermaid.initialize({
@@ -134,7 +135,7 @@ const navItems = [
   { key: 'workflow', label: '工作流程', placeholder: false },
   { key: 'knowledge', label: '知識庫', placeholder: false },
   { key: 'review', label: '審核中心', placeholder: false },
-  { key: 'permissions', label: '權限', placeholder: true },
+  { key: 'permissions', label: '權限與治理', placeholder: false },
   { key: 'automation', label: '自動化', placeholder: true },
 ]
 
@@ -384,6 +385,10 @@ function buildMermaidDefinition(workflow) {
   ].join('\n')
 }
 
+// Governance Center integration: flag existing human nodes whose label implies
+// a Level 3/4 approval, without changing any workflow content.
+const HIGH_RISK_NODE_PATTERN = /審核|發布|送出|核准/
+
 let mermaidRenderCount = 0
 
 function MermaidDiagram({ definition, onRendered }) {
@@ -504,11 +509,13 @@ function WorkflowView({ focus }) {
               <th>節點</th>
               <th>工作</th>
               <th>執行者</th>
+              <th>治理</th>
             </tr>
           </thead>
           <tbody>
             {workflow.flow.map((n) => {
               const isFocused = focus?.dept === workflow.dept && focus?.node === n.executor
+              const needsHighLevelApproval = n.human && HIGH_RISK_NODE_PATTERN.test(n.label)
               return (
                 <tr
                   key={n.node}
@@ -518,6 +525,11 @@ function WorkflowView({ focus }) {
                   <td>{n.node}</td>
                   <td>{n.label}</td>
                   <td>{n.executor}</td>
+                  <td>
+                    {needsHighLevelApproval && (
+                      <span className="gv-level gv-level-3">Level 3/4 需人工核准</span>
+                    )}
+                  </td>
                 </tr>
               )
             })}
@@ -731,6 +743,7 @@ function renderPageContent(key, helpers = {}) {
                   <h4 className="agent-name">{agent.name}</h4>
                 </div>
                 <span className="tag">{agent.type}</span>
+                <span className="tag tag-governance">受 AI Governance 管理</span>
                 <p className="agent-meta">{AGENT_TEAM_DEPT}</p>
                 <p className="agent-duty">{agent.duty}</p>
                 <div className="agent-owner">
@@ -845,6 +858,8 @@ function App() {
                 <KnowledgeHub />
               ) : item.key === 'review' ? (
                 <ReviewCenter />
+              ) : item.key === 'permissions' ? (
+                <GovernanceCenter />
               ) : (
                 renderPageContent(item.key, { onGoToWorkflow: goToWorkflow })
               )}

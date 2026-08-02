@@ -28,6 +28,7 @@ import {
   generateCardId,
 } from './knowledgeStore'
 import { parseFile, FILE_ACCEPT } from './fileParsers'
+import { canAIUseKnowledge } from './governanceStore'
 
 const UNKNOWN = '【請填入】'
 
@@ -97,6 +98,16 @@ function KnowledgeCardTile({ view, onOpen }) {
   const v = displayVersionOf(view)
   const draft = view.draft
   const showsDraftOnly = !view.published
+  const published = view.published
+  const aiGate = published
+    ? canAIUseKnowledge({
+        status: published.status,
+        confidence: published.confidence,
+        category: published.category,
+        validUntil: published.validUntil,
+        lastReviewedAt: published.validFrom,
+      })
+    : { allowed: false, mode: 'escalate', reason: '尚無已發布版本' }
 
   return (
     <article className="kh-card">
@@ -119,6 +130,12 @@ function KnowledgeCardTile({ view, onOpen }) {
             有待審修改（{VERSION_STATUS_LABELS[draft.status]}）
           </span>
         )}
+        <span
+          className={aiGate.allowed ? 'kh-badge kh-badge-published' : 'kh-badge'}
+          title={aiGate.reason}
+        >
+          {aiGate.allowed ? 'AI 可用' : '不可供 AI 使用'}
+        </span>
       </div>
 
       <div className="kh-source-line">
