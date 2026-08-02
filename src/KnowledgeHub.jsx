@@ -6,7 +6,8 @@ import {
   CONFIDENCE_LABELS,
 } from './knowledgeData'
 import {
-  STORAGE_NOTICE,
+  storageNotice,
+  getRemoteStatus,
   VERSION_STATUS_LABELS,
   ROLE_LABELS,
   subscribe,
@@ -550,7 +551,7 @@ function KnowledgeHub() {
 
   const roleBar = (
     <div className="kh-rolebar">
-      <span className="kh-storage-note">{STORAGE_NOTICE}</span>
+      <span className={`kh-storage-note kh-storage-${getRemoteStatus().status}`}>{storageNotice()}</span>
       <label className="kh-role-select">
         <span>Mock 身分切換，非正式權限系統：</span>
         <select className="kh-input kh-input-inline" value={store.role} onChange={(e) => setRole(e.target.value)}>

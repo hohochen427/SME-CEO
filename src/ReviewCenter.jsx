@@ -1,7 +1,8 @@
 import { useState, useSyncExternalStore } from 'react'
 import { CATEGORY_LABELS, PRIORITY_LABELS, CONFIDENCE_LABELS } from './knowledgeData'
 import {
-  STORAGE_NOTICE,
+  storageNotice,
+  getRemoteStatus,
   VERSION_STATUS_LABELS,
   ROLE_LABELS,
   subscribe,
@@ -115,7 +116,7 @@ function ReviewCenter() {
     return (
       <div className="section knowledge-section">
         <div className="kh-rolebar">
-          <span className="kh-storage-note">{STORAGE_NOTICE}</span>
+          <span className={`kh-storage-note kh-storage-${getRemoteStatus().status}`}>{storageNotice()}</span>
           <span className="kh-role-select">目前身分：{ROLE_LABELS[store.role]}</span>
         </div>
         <button type="button" className="kh-back-button" onClick={() => setSelectedId(null)}>
@@ -213,7 +214,7 @@ function ReviewCenter() {
   return (
     <div className="section knowledge-section">
       <div className="kh-rolebar">
-        <span className="kh-storage-note">{STORAGE_NOTICE}</span>
+        <span className={`kh-storage-note kh-storage-${getRemoteStatus().status}`}>{storageNotice()}</span>
         <span className="kh-role-select">目前身分：{ROLE_LABELS[store.role]}</span>
       </div>
       {banner}

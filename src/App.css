@@ -739,6 +739,14 @@ button.org-node:focus-visible {
   gap: 6px;
 }
 
+.kh-storage-connected {
+  color: #2f6b48;
+}
+
+.kh-storage-offline {
+  color: #8a4b00;
+}
+
 .kh-input-inline {
   width: auto;
   padding: 4px 8px;

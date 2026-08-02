@@ -1,9 +1,28 @@
 import { knowledgeCards as legacyCards } from './knowledgeData'
 
 const STORAGE_KEY = 'knowledgeHubV3'
+const API_URL = '/api/knowledge'
 
 export const STORAGE_NOTICE =
   '目前資料只儲存在此瀏覽器，清除瀏覽器資料後可能遺失。'
+
+/** 'loading' | 'connected' | 'offline' — drives the notice shown in the UI. */
+let remoteStatus = 'loading'
+let remoteError = ''
+
+export function getRemoteStatus() {
+  return { status: remoteStatus, error: remoteError }
+}
+
+export function storageNotice() {
+  if (remoteStatus === 'connected') {
+    return '資料已儲存至 Neon 資料庫。'
+  }
+  if (remoteStatus === 'loading') {
+    return '正在連線資料庫…'
+  }
+  return `目前無法連線資料庫，資料暫存於此瀏覽器，清除瀏覽器資料後可能遺失。${remoteError ? `（${remoteError}）` : ''}`
+}
 
 export const VERSION_STATUS_LABELS = {
   Published: '已發布',
@@ -125,10 +144,119 @@ function persist() {
   }
 }
 
+function notify() {
+  listeners.forEach((l) => l())
+}
+
 function commit(next) {
   state = next
   persist()
-  listeners.forEach((l) => l())
+  notify()
+  pushRemote()
+}
+
+// ---------- Neon sync (via /api/knowledge, never a direct DB connection) ----------
+
+let pushTimer = null
+let pushInFlight = false
+
+/**
+ * `vite dev` serves api/knowledge.js as a static file, so a 200 here does not
+ * mean the function ran. Check the content type before trusting the body,
+ * otherwise the user sees a JSON parse error instead of a usable explanation.
+ */
+async function readApiJson(res) {
+  const contentType = res.headers.get('content-type') || ''
+  if (!contentType.includes('application/json')) {
+    throw new Error('API 未啟用（本機請改用 vercel dev，或部署到 Vercel 後再試）')
+  }
+  return res.json()
+}
+
+async function doPush() {
+  if (!state) return
+  const payload = {
+    cards: state.cards,
+    versions: state.versions,
+    imports: state.imports,
+    reviews: state.reviews,
+  }
+  try {
+    const res = await fetch(API_URL, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    })
+    if (!res.ok) {
+      const body = await res.json().catch(() => ({}))
+      throw new Error(body.error || `HTTP ${res.status}`)
+    }
+    await readApiJson(res)
+    if (remoteStatus !== 'connected') {
+      remoteStatus = 'connected'
+      remoteError = ''
+      notify()
+    }
+  } catch (e) {
+    remoteStatus = 'offline'
+    remoteError = String(e.message || e)
+    notify()
+  }
+}
+
+/** Debounced so a burst of mutations (e.g. an import) becomes one write. */
+function pushRemote() {
+  if (typeof fetch === 'undefined') return
+  clearTimeout(pushTimer)
+  pushTimer = setTimeout(async () => {
+    if (pushInFlight) {
+      pushRemote()
+      return
+    }
+    pushInFlight = true
+    await doPush()
+    pushInFlight = false
+  }, 400)
+}
+
+/**
+ * Load from Neon on startup. The local snapshot is used immediately so the UI
+ * renders without waiting; if the database answers, it replaces local state.
+ * An empty database is seeded from whatever this browser already has.
+ */
+export async function initRemote() {
+  if (typeof fetch === 'undefined') return
+  try {
+    const res = await fetch(API_URL)
+    if (!res.ok) {
+      const body = await res.json().catch(() => ({}))
+      throw new Error(body.error || `HTTP ${res.status}`)
+    }
+    const data = await readApiJson(res)
+    remoteStatus = 'connected'
+    remoteError = ''
+
+    if ((data.cards || []).length === 0) {
+      // fresh database — publish the current local/seed content into it
+      notify()
+      pushRemote()
+      return
+    }
+
+    state = {
+      cards: data.cards,
+      versions: data.versions || [],
+      imports: data.imports || [],
+      reviews: data.reviews || [],
+      role: getState().role,
+    }
+    persist()
+    notify()
+  } catch (e) {
+    remoteStatus = 'offline'
+    remoteError = String(e.message || e)
+    notify()
+  }
 }
 
 export function getState() {
