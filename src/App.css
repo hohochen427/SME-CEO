@@ -1456,6 +1456,74 @@ button.org-node:focus-visible {
   flex-shrink: 0;
 }
 
+/* ---------- 客訴訊息處理自動化 ---------- */
+
+.page-view[data-view='automation'] {
+  max-width: 1240px;
+}
+
+.au-flow-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.au-flow-stage {
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--bg);
+  padding: 16px;
+}
+
+.au-flow-stage-front {
+  border-top: 3px solid #4f9d72;
+}
+
+.au-flow-stage-gate {
+  border-top: 3px solid #b3453a;
+}
+
+.au-flow-stage-back {
+  border-top: 3px solid #006cb7;
+}
+
+.au-flow-list {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 13px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.au-flow-list li {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+
+.au-flow-action {
+  color: var(--text-light);
+}
+
+.au-tester {
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: #faf9f6;
+  padding: 18px;
+  margin: 16px 0;
+}
+
+.au-case-detail {
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--bg);
+  padding: 20px;
+  margin-bottom: 24px;
+}
+
 @media (max-width: 640px) {
   .kh-stats {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1563,5 +1631,9 @@ button.org-node:focus-visible {
     flex-direction: column;
     align-items: flex-start;
     gap: 8px;
+  }
+
+  .au-flow-row {
+    grid-template-columns: minmax(0, 1fr);
   }
 }

@@ -3,6 +3,7 @@ import mermaid from 'mermaid'
 import KnowledgeHub from './KnowledgeHub'
 import ReviewCenter from './ReviewCenter'
 import GovernanceCenter from './GovernanceCenter'
+import ComplaintAutomation from './ComplaintAutomation'
 import './App.css'
 
 mermaid.initialize({
@@ -136,7 +137,7 @@ const navItems = [
   { key: 'knowledge', label: '知識庫', placeholder: false },
   { key: 'review', label: '審核中心', placeholder: false },
   { key: 'permissions', label: '權限與治理', placeholder: false },
-  { key: 'automation', label: '自動化', placeholder: true },
+  { key: 'automation', label: '自動化', placeholder: false },
 ]
 
 const workflows = [
@@ -860,6 +861,8 @@ function App() {
                 <ReviewCenter />
               ) : item.key === 'permissions' ? (
                 <GovernanceCenter />
+              ) : item.key === 'automation' ? (
+                <ComplaintAutomation />
               ) : (
                 renderPageContent(item.key, { onGoToWorkflow: goToWorkflow })
               )}
