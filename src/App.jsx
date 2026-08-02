@@ -4,6 +4,7 @@ import KnowledgeHub from './KnowledgeHub'
 import ReviewCenter from './ReviewCenter'
 import GovernanceCenter from './GovernanceCenter'
 import ComplaintAutomation from './ComplaintAutomation'
+import BrandCenter from './BrandCenter'
 import './App.css'
 
 mermaid.initialize({
@@ -129,6 +130,7 @@ const unusedAgentTypes = [
 
 const navItems = [
   { key: 'home', label: '公司首頁', placeholder: false },
+  { key: 'brand', label: '品牌', placeholder: false },
   { key: 'war-room', label: 'CEO 戰情室', placeholder: true },
   { key: 'organization', label: '組織圖', placeholder: false },
   { key: 'departments', label: '部門', placeholder: false },
@@ -863,6 +865,8 @@ function App() {
                 <GovernanceCenter />
               ) : item.key === 'automation' ? (
                 <ComplaintAutomation />
+              ) : item.key === 'brand' ? (
+                <BrandCenter />
               ) : (
                 renderPageContent(item.key, { onGoToWorkflow: goToWorkflow })
               )}

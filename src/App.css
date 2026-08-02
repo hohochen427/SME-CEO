@@ -1524,6 +1524,60 @@ button.org-node:focus-visible {
   margin-bottom: 24px;
 }
 
+/* ---------- 品牌 ---------- */
+
+.page-view[data-view='brand'] {
+  max-width: 1240px;
+}
+
+.brand-swatch-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.brand-swatch {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 10px;
+  background: var(--bg);
+}
+
+.brand-swatch-color {
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+}
+
+.brand-swatch-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.brand-swatch-name {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.brand-swatch-value {
+  font-size: 12px;
+  color: var(--text-light);
+  font-family: var(--mono, monospace);
+}
+
+.brand-swatch-usage {
+  font-size: 11px;
+  color: var(--text-light);
+}
+
 @media (max-width: 640px) {
   .kh-stats {
     grid-template-columns: repeat(2, minmax(0, 1fr));
