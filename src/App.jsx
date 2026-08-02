@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import mermaid from 'mermaid'
+import KnowledgeHub from './KnowledgeHub'
 import './App.css'
 
 mermaid.initialize({
@@ -130,7 +131,7 @@ const navItems = [
   { key: 'departments', label: '部門', placeholder: false },
   { key: 'agents', label: 'AI 員工', placeholder: false },
   { key: 'workflow', label: '工作流程', placeholder: false },
-  { key: 'knowledge', label: '知識庫', placeholder: true },
+  { key: 'knowledge', label: '知識庫', placeholder: false },
   { key: 'review', label: '審核中心', placeholder: true },
   { key: 'permissions', label: '權限', placeholder: true },
   { key: 'automation', label: '自動化', placeholder: true },
@@ -839,6 +840,8 @@ function App() {
             >
               {item.key === 'workflow' ? (
                 <WorkflowView focus={workflowFocus} />
+              ) : item.key === 'knowledge' ? (
+                <KnowledgeHub />
               ) : (
                 renderPageContent(item.key, { onGoToWorkflow: goToWorkflow })
               )}
