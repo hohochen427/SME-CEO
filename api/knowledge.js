@@ -1,4 +1,4 @@
-import { neon } from '@neondatabase/serverless'
+import { getSql, isLocalDatabase } from './_db.js'
 
 /**
  * Knowledge Hub persistence endpoint.
@@ -18,12 +18,6 @@ import { neon } from '@neondatabase/serverless'
  */
 
 const emptyState = { cards: [], versions: [], imports: [], reviews: [] }
-
-function getSql() {
-  const url = process.env.DATABASE_URL
-  if (!url) return null
-  return neon(url)
-}
 
 // '' is how the client represents "no timestamp"; Postgres needs NULL.
 const ts = (v) => (v ? v : null)
@@ -124,6 +118,7 @@ export default async function handler(req, res) {
         versions: versions.map(rowToVersion),
         imports: imports.map(rowToImport),
         reviews: reviews.map(rowToReview),
+        database: isLocalDatabase() ? 'local' : 'neon',
       })
       return
     }
@@ -201,10 +196,14 @@ export default async function handler(req, res) {
       })
 
       await sql.transaction(statements)
-      res.status(200).json({ ok: true, counts: {
-        cards: cards.length, versions: versions.length,
-        imports: imports.length, reviews: reviews.length,
-      } })
+      res.status(200).json({
+        ok: true,
+        database: isLocalDatabase() ? 'local' : 'neon',
+        counts: {
+          cards: cards.length, versions: versions.length,
+          imports: imports.length, reviews: reviews.length,
+        },
+      })
       return
     }
 

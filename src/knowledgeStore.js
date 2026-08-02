@@ -9,14 +9,18 @@ export const STORAGE_NOTICE =
 /** 'loading' | 'connected' | 'offline' — drives the notice shown in the UI. */
 let remoteStatus = 'loading'
 let remoteError = ''
+/** 'local' | 'neon' | null — which database the last successful call hit. */
+let remoteDatabase = null
 
 export function getRemoteStatus() {
-  return { status: remoteStatus, error: remoteError }
+  return { status: remoteStatus, error: remoteError, database: remoteDatabase }
 }
 
 export function storageNotice() {
   if (remoteStatus === 'connected') {
-    return '資料已儲存至 Neon 資料庫。'
+    return remoteDatabase === 'local'
+      ? '資料已儲存至本機開發資料庫（非 Neon，僅供本機測試）。'
+      : '資料已儲存至 Neon 資料庫。'
   }
   if (remoteStatus === 'loading') {
     return '正在連線資料庫…'
@@ -191,10 +195,11 @@ async function doPush() {
       const body = await res.json().catch(() => ({}))
       throw new Error(body.error || `HTTP ${res.status}`)
     }
-    await readApiJson(res)
-    if (remoteStatus !== 'connected') {
+    const body = await readApiJson(res)
+    if (remoteStatus !== 'connected' || remoteDatabase !== (body.database || remoteDatabase)) {
       remoteStatus = 'connected'
       remoteError = ''
+      remoteDatabase = body.database || remoteDatabase
       notify()
     }
   } catch (e) {
@@ -235,6 +240,7 @@ export async function initRemote() {
     const data = await readApiJson(res)
     remoteStatus = 'connected'
     remoteError = ''
+    remoteDatabase = data.database || null
 
     if ((data.cards || []).length === 0) {
       // fresh database — publish the current local/seed content into it
