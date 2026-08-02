@@ -59,17 +59,17 @@ function renderKnowledgeCard(card, onOpen) {
       <div className="kh-tag-list">
         {card.tags.map((tag) => (
           <span className="kh-tag" key={tag}>
-            {tag}
+            #{tag}
           </span>
         ))}
       </div>
       <div className="kh-badge-row">
-        <span className={priorityBadgeClass(card.priority)}>優先級：{PRIORITY_LABELS[card.priority]}</span>
-        <span className={statusBadgeClass(card.status)}>狀態：{STATUS_LABELS[card.status]}</span>
-      </div>
-      <div className="kh-card-meta">
-        <span>版本 {card.version}</span>
-        <span>最後更新 {card.lastUpdated}</span>
+        <span className={priorityBadgeClass(card.priority)}>
+          優先級：{PRIORITY_LABELS[card.priority]}
+        </span>
+        <span className={statusBadgeClass(card.status)}>{STATUS_LABELS[card.status]}</span>
+        <span className="kh-badge">v{card.version}</span>
+        <span className="kh-badge">更新 {card.lastUpdated}</span>
       </div>
       <button type="button" className="kh-view-button" onClick={() => onOpen(card.id)}>
         查看內容
@@ -94,7 +94,7 @@ function renderKnowledgeDetail(card, onClose) {
       <div className="kh-tag-list">
         {card.tags.map((tag) => (
           <span className="kh-tag" key={tag}>
-            {tag}
+            #{tag}
           </span>
         ))}
       </div>
@@ -183,7 +183,6 @@ function KnowledgeHub() {
   if (selectedCard) {
     return (
       <div className="section knowledge-section">
-        <h2 className="section-title">Knowledge Hub</h2>
         {renderKnowledgeDetail(selectedCard, closeKnowledgeDetail)}
       </div>
     )
@@ -191,10 +190,39 @@ function KnowledgeHub() {
 
   return (
     <div className="section knowledge-section">
-      <h2 className="section-title">Knowledge Hub</h2>
-      <p className="dept-duty">
-        初禾烘焙的公司知識中心。所有 AI 員工應優先引用這裡的已發布知識，不自行補充未確認資訊。
-      </p>
+      <div className="kh-search-panel">
+        <label className="kh-search-label" htmlFor="kh-search-input">
+          搜尋知識
+        </label>
+        <input
+          id="kh-search-input"
+          type="text"
+          className="kh-search"
+          placeholder="搜尋標題、內容、標籤或知識 ID"
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+        />
+
+        <div className="kh-category-row">
+          <button
+            type="button"
+            className={`kh-category-btn${category === 'all' ? ' active' : ''}`}
+            onClick={() => setCategory('all')}
+          >
+            全部
+          </button>
+          {CATEGORY_ORDER.map((key) => (
+            <button
+              type="button"
+              key={key}
+              className={`kh-category-btn${category === key ? ' active' : ''}`}
+              onClick={() => setCategory(key)}
+            >
+              {CATEGORY_LABELS[key]}
+            </button>
+          ))}
+        </div>
+      </div>
 
       <div className="kh-stats">
         <div className="kh-stat-card">
@@ -213,34 +241,6 @@ function KnowledgeHub() {
           <span className="kh-stat-number">{stats.needsInfo}</span>
           <span className="kh-stat-label">待補資料</span>
         </div>
-      </div>
-
-      <input
-        type="text"
-        className="kh-search"
-        placeholder="搜尋標題、內容、標籤或知識 ID"
-        value={search}
-        onChange={(e) => setSearch(e.target.value)}
-      />
-
-      <div className="kh-category-row">
-        <button
-          type="button"
-          className={`kh-category-btn${category === 'all' ? ' active' : ''}`}
-          onClick={() => setCategory('all')}
-        >
-          全部
-        </button>
-        {CATEGORY_ORDER.map((key) => (
-          <button
-            type="button"
-            key={key}
-            className={`kh-category-btn${category === key ? ' active' : ''}`}
-            onClick={() => setCategory(key)}
-          >
-            {CATEGORY_LABELS[key]}
-          </button>
-        ))}
       </div>
 
       {filtered.length > 0 ? (

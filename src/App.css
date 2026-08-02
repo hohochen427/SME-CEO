@@ -691,16 +691,20 @@ button.org-node:focus-visible {
 
 .kh-stat-card {
   border: 1px solid var(--border);
-  border-radius: 4px;
-  padding: 14px;
+  border-radius: 6px;
+  background: var(--bg);
+  padding: 22px 16px;
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  align-items: center;
+  gap: 6px;
+  text-align: center;
 }
 
 .kh-stat-number {
-  font-size: 24px;
-  font-weight: 600;
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 1.1;
   color: var(--text);
 }
 
@@ -709,17 +713,36 @@ button.org-node:focus-visible {
   color: var(--text-light);
 }
 
+.page-view[data-view='knowledge'] {
+  max-width: 1240px;
+}
+
+.kh-search-panel {
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--bg);
+  padding: 20px;
+  margin-bottom: 16px;
+}
+
+.kh-search-label {
+  display: block;
+  font-size: 13px;
+  color: var(--text-light);
+  margin-bottom: 8px;
+}
+
 .kh-search {
   display: block;
   width: 100%;
   font: inherit;
   font-size: 14px;
-  padding: 8px 12px;
+  padding: 10px 14px;
   border: 1px solid var(--border);
-  border-radius: 4px;
+  border-radius: 6px;
   background: var(--bg);
   color: var(--text);
-  margin-bottom: 16px;
+  margin-bottom: 14px;
   box-sizing: border-box;
 }
 
@@ -727,15 +750,14 @@ button.org-node:focus-visible {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  margin-bottom: 20px;
 }
 
 .kh-category-btn {
   font: inherit;
   font-size: 13px;
-  padding: 6px 14px;
+  padding: 6px 16px;
   border: 1px solid var(--border);
-  border-radius: 3px;
+  border-radius: 999px;
   background: var(--bg);
   color: var(--text-light);
   cursor: pointer;
@@ -747,6 +769,7 @@ button.org-node:focus-visible {
 
 .kh-category-btn.active {
   border-color: #4f9d72;
+  background: #eef6f1;
   color: #2f6b48;
   font-weight: 600;
 }
@@ -761,8 +784,9 @@ button.org-node:focus-visible {
   display: flex;
   flex-direction: column;
   border: 1px solid var(--border);
-  border-radius: 4px;
-  padding: 16px;
+  border-radius: 6px;
+  background: var(--bg);
+  padding: 18px;
 }
 
 .kh-card-head {
@@ -802,9 +826,6 @@ button.org-node:focus-visible {
 
 .kh-tag {
   font-size: 12px;
-  padding: 2px 8px;
-  border: 1px solid var(--border);
-  border-radius: 3px;
   color: var(--text-light);
 }
 
@@ -812,14 +833,14 @@ button.org-node:focus-visible {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
-  margin-bottom: 8px;
+  margin-bottom: 14px;
 }
 
 .kh-badge {
   font-size: 12px;
-  padding: 2px 8px;
+  padding: 3px 10px;
   border: 1px solid var(--border);
-  border-radius: 3px;
+  border-radius: 999px;
   color: var(--text-light);
   white-space: nowrap;
 }
@@ -835,28 +856,22 @@ button.org-node:focus-visible {
   font-weight: 500;
 }
 
-.kh-card-meta {
-  display: flex;
-  justify-content: space-between;
-  font-size: 12px;
-  color: var(--text-light);
-  margin-bottom: 12px;
-}
-
 .kh-view-button {
   font: inherit;
   font-size: 13px;
-  padding: 6px 14px;
+  width: 100%;
+  padding: 9px 14px;
   border: 1px solid var(--border);
-  border-radius: 3px;
+  border-radius: 6px;
   background: var(--bg);
-  color: var(--text);
+  color: #2f6b48;
   cursor: pointer;
-  align-self: flex-start;
+  margin-top: auto;
 }
 
 .kh-view-button:hover {
-  border-color: var(--text);
+  border-color: #4f9d72;
+  background: #eef6f1;
 }
 
 .kh-back-button {
